@@ -1,3 +1,14 @@
+import os
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import threading
+def _keep_alive():
+    class H(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200); self.end_headers(); self.wfile.write(b"OK")
+        def log_message(self, *a): pass
+    HTTPServer(("0.0.0.0", int(os.environ.get("PORT", 10000))), H).serve_forever()
+threading.Thread(target=_keep_alive, daemon=True).start()
+
 from telegram import Update
 from telegram.ext import Application, CommandHandler, ContextTypes
 
